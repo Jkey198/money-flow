@@ -1,0 +1,557 @@
+/*
+ * MoneyFlow dark theme.
+ * Colors are tokens from src/ui/theme.h, written as an at sign plus the token name
+ * and substituted at load time.
+ * Spacing follows an 8 px grid; controls are 36 px high, radius 8 (cards 12).
+ */
+
+* {
+  outline: none;
+}
+
+QWidget {
+  color: @text-primary;
+  font-size: 13px;
+  selection-background-color: @selection;
+  selection-color: @text-primary;
+}
+
+QMainWindow,
+QDialog,
+QWidget#Page,
+QScrollArea#PageScroll,
+QWidget#PageContent {
+  background: @window;
+}
+
+QScrollArea {
+  background: transparent;
+  border: none;
+}
+
+QScrollArea > QWidget > QWidget {
+  background: transparent;
+}
+
+/* ---------- Sidebar ---------- */
+
+QWidget#Sidebar {
+  background: @sidebar;
+  border-right: 1px solid @border;
+}
+
+QLabel#BrandName {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+QLabel#BrandCaption {
+  color: @text-muted;
+  font-size: 11px;
+}
+
+QPushButton#NavButton {
+  background: transparent;
+  color: @text-secondary;
+  border: none;
+  border-radius: 8px;
+  padding: 0 12px;
+  min-height: 40px;
+  font-size: 14px;
+  text-align: left;
+}
+
+QPushButton#NavButton:hover {
+  background: @surface-hover;
+  color: @text-primary;
+}
+
+QPushButton#NavButton:pressed {
+  background: @surface-pressed;
+}
+
+QPushButton#NavButton:checked {
+  background: @selection;
+  color: @text-primary;
+  font-weight: 600;
+}
+
+QPushButton#NavButton:focus {
+  border: 1px solid @accent-soft;
+}
+
+QLabel#SidebarHint {
+  color: @text-muted;
+  font-size: 11px;
+}
+
+/* ---------- Typography ---------- */
+
+QLabel#PageTitle {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+QLabel#CardTitle {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+QLabel[role="muted"] {
+  color: @text-muted;
+}
+
+QLabel[role="secondary"] {
+  color: @text-secondary;
+}
+
+QLabel[role="error"] {
+  color: @danger;
+  font-size: 12px;
+}
+
+QLabel[tone="income"] {
+  color: @income;
+}
+
+QLabel[tone="expense"] {
+  color: @expense;
+}
+
+QLabel[tone="danger"] {
+  color: @danger;
+}
+
+QLabel[tone="warning"] {
+  color: @warning;
+}
+
+QLabel#EmptyTitle {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* ---------- Cards ---------- */
+
+QFrame#Card {
+  background: @surface-card;
+  border: 1px solid @border;
+  border-radius: 12px;
+}
+
+QFrame#Card QLabel {
+  background: transparent;
+}
+
+QLabel#StatTitle {
+  color: @text-secondary;
+  font-size: 13px;
+}
+
+QLabel#StatValue {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+QLabel#StatCaption {
+  color: @text-muted;
+  font-size: 12px;
+}
+
+QFrame#Divider {
+  background: @border;
+  border: none;
+  max-height: 1px;
+  min-height: 1px;
+}
+
+/* ---------- Buttons ---------- */
+
+QPushButton {
+  background: @surface-raised;
+  color: @text-primary;
+  border: 1px solid @border-input;
+  border-radius: 8px;
+  padding: 0 16px;
+  min-height: 34px;
+}
+
+QPushButton:hover {
+  background: @surface-hover;
+}
+
+QPushButton:pressed {
+  background: @surface-pressed;
+}
+
+QPushButton:focus {
+  border: 1px solid @accent-soft;
+}
+
+QPushButton:disabled {
+  color: @text-disabled;
+  border-color: @border;
+  background: @surface-card;
+}
+
+QPushButton[variant="primary"] {
+  background: @accent;
+  color: @text-on-accent;
+  border: 1px solid @accent;
+  font-weight: 600;
+}
+
+QPushButton[variant="primary"]:hover {
+  background: @accent-hover;
+  border-color: @accent-hover;
+}
+
+QPushButton[variant="primary"]:pressed {
+  background: @accent-pressed;
+  border-color: @accent-pressed;
+}
+
+QPushButton[variant="primary"]:focus {
+  border: 1px solid @accent-soft;
+}
+
+QPushButton[variant="primary"]:disabled {
+  background: @surface-raised;
+  border-color: @border;
+  color: @text-disabled;
+}
+
+QPushButton[variant="ghost"] {
+  background: transparent;
+  border: 1px solid transparent;
+  color: @text-secondary;
+  padding: 0 10px;
+}
+
+QPushButton[variant="ghost"]:hover {
+  background: @surface-hover;
+  color: @text-primary;
+}
+
+QPushButton[variant="ghost"]:pressed {
+  background: @surface-pressed;
+}
+
+QPushButton[variant="ghost"]:focus {
+  border: 1px solid @accent-soft;
+}
+
+QPushButton[variant="danger"] {
+  color: @danger;
+}
+
+QPushButton[variant="danger"]:hover {
+  background: @danger-surface;
+  border-color: @danger;
+}
+
+/* Same specificity as the variant rule above, so it must come after it */
+QPushButton[variant="danger"]:disabled {
+  color: @text-disabled;
+  background: @surface-card;
+  border-color: @border;
+}
+
+/* Expense / income switch in the operation form */
+QPushButton#SegmentButton {
+  min-height: 40px;
+  font-size: 14px;
+  font-weight: 600;
+  color: @text-secondary;
+  background: @surface-raised;
+  border: 1px solid @border-input;
+}
+
+QPushButton#SegmentButton:hover {
+  color: @text-primary;
+  background: @surface-hover;
+}
+
+QPushButton#SegmentButton:checked[segment="expense"] {
+  color: @expense;
+  border: 2px solid @expense;
+  background: @surface-card;
+}
+
+QPushButton#SegmentButton:checked[segment="income"] {
+  color: @income;
+  border: 2px solid @income;
+  background: @surface-card;
+}
+
+QToolButton#IconButton {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 4px;
+  min-height: 26px;
+  min-width: 26px;
+}
+
+QToolButton#IconButton:hover {
+  background: @surface-hover;
+}
+
+QToolButton#IconButton:pressed {
+  background: @surface-pressed;
+}
+
+QToolButton#IconButton:focus {
+  border: 1px solid @accent-soft;
+}
+
+QLabel#PeriodLabel {
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 128px;
+}
+
+/* ---------- Inputs ---------- */
+
+QLineEdit,
+QComboBox,
+QDateEdit {
+  background: @surface-raised;
+  color: @text-primary;
+  border: 1px solid @border-input;
+  border-radius: 8px;
+  padding: 0 10px;
+  min-height: 34px;
+}
+
+QLineEdit:hover,
+QComboBox:hover,
+QDateEdit:hover {
+  border-color: @text-muted;
+}
+
+QLineEdit:focus,
+QComboBox:focus,
+QDateEdit:focus {
+  border: 1px solid @accent-soft;
+}
+
+QLineEdit:disabled,
+QComboBox:disabled,
+QDateEdit:disabled {
+  color: @text-disabled;
+  border-color: @border;
+}
+
+QLineEdit[invalid="true"],
+QComboBox[invalid="true"] {
+  border: 1px solid @danger;
+}
+
+QLineEdit#AmountEdit {
+  font-size: 24px;
+  font-weight: 600;
+  min-height: 52px;
+}
+
+QComboBox::drop-down,
+QDateEdit::drop-down {
+  border: none;
+  width: 28px;
+  subcontrol-origin: padding;
+  subcontrol-position: center right;
+}
+
+QComboBox::down-arrow,
+QDateEdit::down-arrow {
+  image: url(:/icons/chevron-down.svg);
+  width: 14px;
+  height: 14px;
+}
+
+QComboBox QAbstractItemView {
+  background: @surface-raised;
+  border: 1px solid @border-input;
+  border-radius: 8px;
+  padding: 4px;
+  selection-background-color: @selection;
+}
+
+QDateEdit::up-button,
+QDateEdit::down-button {
+  width: 0;
+}
+
+QCalendarWidget QWidget {
+  background: @surface-raised;
+  alternate-background-color: @surface-card;
+}
+
+QCalendarWidget QToolButton {
+  color: @text-primary;
+  font-weight: 600;
+}
+
+QCalendarWidget QAbstractItemView:enabled {
+  color: @text-primary;
+  selection-background-color: @accent;
+  selection-color: @text-on-accent;
+}
+
+QCalendarWidget QAbstractItemView:disabled {
+  color: @text-disabled;
+}
+
+/* ---------- Table ---------- */
+
+QTableView {
+  background: @surface-card;
+  alternate-background-color: @surface-card;
+  border: 1px solid @border;
+  border-radius: 12px;
+  gridline-color: transparent;
+  padding: 4px;
+}
+
+QTableView::item {
+  padding: 0 8px;
+  border-bottom: 1px solid @border;
+}
+
+QTableView::item:hover {
+  background: @surface-hover;
+}
+
+QTableView::item:selected {
+  background: @selection;
+  color: @text-primary;
+}
+
+QHeaderView {
+  background: transparent;
+}
+
+QHeaderView::section {
+  background: @surface-card;
+  color: @text-muted;
+  border: none;
+  border-bottom: 1px solid @border;
+  padding: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+QHeaderView::section:hover {
+  color: @text-primary;
+}
+
+QTableCornerButton::section {
+  background: @surface-card;
+  border: none;
+}
+
+/* ---------- Budgets ---------- */
+
+QProgressBar {
+  background: @surface-raised;
+  border: none;
+  border-radius: 4px;
+  min-height: 8px;
+  max-height: 8px;
+  text-align: center;
+}
+
+QProgressBar::chunk {
+  border-radius: 4px;
+  background: @accent-soft;
+}
+
+QProgressBar[state="warning"]::chunk {
+  background: @warning;
+}
+
+QProgressBar[state="exceeded"]::chunk {
+  background: @danger;
+}
+
+/* ---------- Misc ---------- */
+
+QScrollBar:vertical {
+  background: transparent;
+  width: 10px;
+  margin: 2px;
+}
+
+QScrollBar::handle:vertical {
+  background: @surface-pressed;
+  border-radius: 3px;
+  min-height: 32px;
+}
+
+QScrollBar::handle:vertical:hover {
+  background: @text-disabled;
+}
+
+QScrollBar:horizontal {
+  background: transparent;
+  height: 10px;
+  margin: 2px;
+}
+
+QScrollBar::handle:horizontal {
+  background: @surface-pressed;
+  border-radius: 3px;
+  min-width: 32px;
+}
+
+QScrollBar::add-line,
+QScrollBar::sub-line,
+QScrollBar::add-page,
+QScrollBar::sub-page {
+  background: none;
+  border: none;
+  width: 0;
+  height: 0;
+}
+
+QToolTip {
+  background: @surface-raised;
+  color: @text-primary;
+  border: 1px solid @border-input;
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+QStatusBar {
+  background: @sidebar;
+  color: @text-secondary;
+  border-top: 1px solid @border;
+}
+
+QStatusBar QLabel {
+  padding: 0 8px;
+}
+
+QStatusBar QLabel[tone="danger"] {
+  color: @danger;
+}
+
+QMenu {
+  background: @surface-raised;
+  border: 1px solid @border-input;
+  border-radius: 8px;
+  padding: 4px;
+}
+
+QMenu::item {
+  padding: 6px 24px 6px 12px;
+  border-radius: 6px;
+}
+
+QMenu::item:selected {
+  background: @selection;
+}
+
+QMessageBox QLabel {
+  min-width: 320px;
+}

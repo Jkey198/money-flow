@@ -1,0 +1,18 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+  <qresource prefix="/">
+    <file>styles/dark.qss</file>
+    <file>icons/logo.svg</file>
+    <file>icons/dashboard.svg</file>
+    <file>icons/operations.svg</file>
+    <file>icons/analytics.svg</file>
+    <file>icons/budgets.svg</file>
+    <file>icons/plus.svg</file>
+    <file>icons/chevron-left.svg</file>
+    <file>icons/chevron-right.svg</file>
+    <file>icons/chevron-down.svg</file>
+  </qresource>
+  <qresource prefix="/demo">
+    <file alias="sample-data.json">../examples/sample-data.json</file>
+  </qresource>
+</RCC>

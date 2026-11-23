@@ -1,0 +1,31 @@
+# Build output
+build/
+build-*/
+cmake-build-*/
+out/
+Testing/
+CMakeUserPresets.json
+compile_commands.json
+
+# Qt Creator / IDEs
+*.user
+*.user.*
+.qtc_clangd/
+.idea/
+.vscode/
+*.code-workspace
+.cache/
+.clangd/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Local tooling
+graphify-out/
+.claude/
+# Per-participant archives from scripts/pack-team-archives.sh
+dist/
+
+# Local MoneyFlow data used for manual testing
+*.broken-*.json
