@@ -49,7 +49,7 @@ owned_paths() {
         src/services/filter-criteria.h \
         src/services/filter-engine.h src/services/filter-engine.cpp \
         tests/test-finance-repository.cpp tests/test-filter-engine.cpp \
-        examples .github
+        tests/test-demo-data.cpp examples .github
       ;;
   esac
 }
