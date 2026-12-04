@@ -1,11 +1,13 @@
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QDate>
 #include <QDir>
 #include <QIcon>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QStyleFactory>
 
+#include "data/demo-data.h"
 #include "data/finance-repository.h"
 #include "domain/default-categories.h"
 #include "services/finance-service.h"
@@ -53,13 +55,15 @@ LaunchOptions parseLaunchOptions(const QApplication& app) {
   return options;
 }
 
-// Rewrites the demo file on every launch, so edits from a previous demo never leak in
+// Rewrites the demo file on every launch, so edits from a previous demo never leak in.
+// Dates follow the calendar: the demo always fills the current and the previous month.
 bool writeDemoData(const FinanceRepository& repository) {
   const FinanceRepository source(QString::fromLatin1(kDemoResource));
   const FinanceRepository::LoadResult loaded = source.load();
   QString error = loaded.error;
   if (loaded.status == FinanceRepository::LoadStatus::Loaded) {
-    const FinanceRepository::SaveResult saved = repository.save(loaded.data);
+    const FinanceRepository::SaveResult saved =
+        repository.save(alignDemoDataToToday(loaded.data, QDate::currentDate()));
     if (saved.ok) return true;
     error = saved.error;
   }
