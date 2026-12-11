@@ -120,6 +120,13 @@ TransactionDialog::TransactionDialog(const FinanceService& finance, QWidget* par
   connect(cancel, &QPushButton::clicked, this, &QDialog::reject);
   connect(save, &QPushButton::clicked, this, &TransactionDialog::accept);
 
+  // Explicit order: the form is filled top to bottom, Enter then saves
+  setTabOrder(amount_edit_, category_combo_);
+  setTabOrder(category_combo_, date_edit_);
+  setTabOrder(date_edit_, description_edit_);
+  setTabOrder(description_edit_, save);
+  setTabOrder(save, cancel);
+
   reloadCategories(0);
   amount_edit_->setFocus();
 }

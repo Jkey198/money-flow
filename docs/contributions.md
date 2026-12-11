@@ -105,3 +105,55 @@ git reset --hard origin/main
 | Участник 4 | 7 | 964 | демо-данные, GitHub Actions |
 
 Дальнейшая работа идёт через ветки и PR, задачи по неделям расписаны в [development-plan.md](development-plan.md).
+
+## Итерация 2: доработки после MVP
+
+Те же правила, но порядок пушей **любой**. Каждый файл меняет ровно один участник, а код каждого архива опирается только на то, что уже есть в `main` (MVP), и на файлы того же архива. Любой архив отдельно собирается и проходит тесты, так проверено на чистом клоне для каждого архива и для всех четырёх вместе.
+
+### Кто что сделал
+
+| Участник | Что сделано | Файлы |
+|---|---|---|
+| 1 | Экспорт всех операций в CSV (`;`, десятичная запятая, UTF-8 с BOM, защита от формул), порядок Tab и Esc/Enter в форме операции, архивы по изменённым файлам, документы и отчёт | `services/csv-exporter.*`, `ui/main-window.*`, `ui/transaction-dialog.cpp`, `tests/test-csv-exporter.cpp`, `scripts/pack-team-archives.sh`, `docs/`, `report-week.md` |
+| 2 | Начальный остаток: `FinanceService::setOpeningBalance`, кнопка на Обзоре, ввод с отрицательными значениями | `services/finance-service.*`, `ui/dashboard-widget.*`, `tests/test-finance-service.cpp` |
+| 3 | `AnalyticsService::monthlyTotals`, график `TrendChartWidget` за 6 месяцев, копирование лимитов с прошлого месяца, отдельный цвет сегмента «Другое» | `services/analytics-service.*`, `ui/widgets/trend-chart-widget.*`, `ui/analytics-widget.*`, `ui/budgets-widget.*`, `tests/test-analytics-service.cpp` |
+| 4 | Текстовые команды (`CommandParser`, `CommandBar`), фильтр по сумме в `FilterCriteria`, `FilterEngine` и панели фильтров, CI на Ubuntu и macOS | `services/command-parser.*`, `services/filter-*`, `ui/widgets/command-bar.*`, `ui/transactions-widget.*`, `resources/styles/dark.qss`, `tests/test-command-parser.cpp`, `tests/test-filter-engine.cpp`, `.github/workflows/ci.yml` |
+
+### Как залить
+
+Владелец папки с изменениями собирает архивы (скрипт берёт изменённые и новые файлы, личные `doc.md` и `doc-easy.md` пропускает):
+
+```bash
+scripts/pack-team-archives.sh
+```
+
+Каждый участник, в любое время:
+
+```bash
+git pull
+unzip -o ~/Downloads/moneyflow-participant-N.zip -d .
+git status                 # только файлы из вашего архива
+git add -A
+git commit -m "<сообщение из таблицы>"
+git push                   # отклонён: git pull --rebase && git push
+```
+
+| Участник | Сообщение коммита |
+|---|---|
+| 1 | `feat: add CSV export, dialog tab order and changed-files packing` |
+| 2 | `feat: add editable opening balance` |
+| 3 | `feat: add six-month trend chart, budget copying and distinct other-slice color` |
+| 4 | `feat: restore text commands, add amount filter and CI` |
+
+Владелец папки с изменениями не клонирует заново, а коммитит только файлы своего архива:
+
+```bash
+zipinfo -1 dist/moneyflow-participant-1.zip | git add --pathspec-from-file=-
+git status                 # в «Changes to be committed» только ваши файлы
+git commit -m "feat: add CSV export, dialog tab order and changed-files packing"
+git push
+```
+
+Когда запушат все четверо, сверьте папку с репозиторием: `git fetch` и пустой `git diff origin/main`. Если различий нет, переключите папку на коммиты из репозитория командой `git reset --hard origin/main`. Неотслеживаемые `doc.md` и `doc-easy.md` останутся на месте.
+
+После заливки проверьте на `main`, что оба задания CI (`ubuntu-24.04`, `macos-14`) зелёные.

@@ -4,15 +4,19 @@
 
 #include <QButtonGroup>
 #include <QDir>
+#include <QFileDialog>
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPushButton>
+#include <QSaveFile>
 #include <QStackedWidget>
 #include <QStatusBar>
 #include <QTimer>
 #include <QVBoxLayout>
 
+#include "services/csv-exporter.h"
 #include "services/finance-service.h"
 #include "ui/analytics-widget.h"
 #include "ui/budgets-widget.h"
@@ -123,11 +127,39 @@ QWidget* MainWindow::createSidebar() {
           [this](QAbstractButton* button) { showPage(navigation_->id(button)); });
 
   layout->addStretch();
+  auto* export_button = new QPushButton(tr("Экспорт в CSV"), sidebar);
+  export_button->setProperty("variant", "ghost");
+  connect(export_button, &QPushButton::clicked, this, &MainWindow::exportCsv);
+  layout->addWidget(export_button);
   data_path_label_ = theme::makeLabel(QString(), "SidebarHint", sidebar);
   data_path_label_->setWordWrap(true);
   data_path_label_->setTextInteractionFlags(Qt::TextSelectableByMouse);
   layout->addWidget(data_path_label_);
   return sidebar;
+}
+
+void MainWindow::exportCsv() {
+  // The whole history is exported: the page filters are a view, not the data
+  const QString default_name =
+      QStringLiteral("moneyflow-%1.csv").arg(QDate::currentDate().toString(Qt::ISODate));
+  const QString path = QFileDialog::getSaveFileName(
+      this, tr("Экспорт операций"), QDir::home().filePath(default_name), tr("Таблица CSV (*.csv)"));
+  if (path.isEmpty()) return;
+
+  // QSaveFile keeps an existing file intact if the write fails halfway
+  QSaveFile file(path);
+  if (!file.open(QIODevice::WriteOnly)) {
+    QMessageBox::warning(this, tr("Экспорт операций"),
+                         tr("Не удалось открыть файл: %1").arg(file.errorString()));
+    return;
+  }
+  file.write(CsvExporter::toCsv(finance_.transactions(), finance_.categories()).toUtf8());
+  if (!file.commit()) {
+    QMessageBox::warning(this, tr("Экспорт операций"),
+                         tr("Не удалось записать файл: %1").arg(file.errorString()));
+    return;
+  }
+  showStatus(tr("Экспортировано операций: %1").arg(finance_.transactions().size()));
 }
 
 void MainWindow::setDataFilePath(const QString& path) {

@@ -36,6 +36,7 @@ public slots:
 
 private:
   QWidget* createSidebar();
+  void exportCsv();
 
   FinanceService& finance_;
   AnalyticsService analytics_;
