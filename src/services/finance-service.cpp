@@ -30,6 +30,18 @@ void FinanceService::reset(FinanceData data) {
   emit budgetsChanged();
 }
 
+bool FinanceService::setOpeningBalance(std::int64_t balance_money) {
+  if (balance_money > money::kMaxAmountKopecks || balance_money < -money::kMaxAmountKopecks) {
+    return fail(
+        tr("Слишком большой остаток: максимум %1").arg(money::format(money::kMaxAmountKopecks)));
+  }
+  if (balance_money == data_.opening_balance_money) return true;
+
+  data_.opening_balance_money = balance_money;
+  emit transactionsChanged();
+  return true;
+}
+
 const Transaction* FinanceService::findTransaction(std::uint64_t id) const {
   const auto it = std::find_if(data_.transactions.begin(), data_.transactions.end(),
                                [id](const Transaction& t) { return t.id == id; });

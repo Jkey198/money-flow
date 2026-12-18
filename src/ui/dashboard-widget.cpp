@@ -1,10 +1,16 @@
 #include "ui/dashboard-widget.h"
 
+#include <cstdlib>
+
 #include <QHBoxLayout>
 #include <QIcon>
+#include <QInputDialog>
 #include <QLabel>
+#include <QLineEdit>
 #include <QLocale>
+#include <QMessageBox>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QStackedWidget>
 #include <QVBoxLayout>
 
@@ -22,7 +28,7 @@ constexpr std::size_t kRecentCount = 7;
 
 }  // namespace
 
-DashboardWidget::DashboardWidget(const FinanceService& finance, const AnalyticsService& analytics,
+DashboardWidget::DashboardWidget(FinanceService& finance, const AnalyticsService& analytics,
                                  QWidget* parent)
     : QWidget(parent), finance_(finance), analytics_(analytics) {
   setObjectName(QStringLiteral("Page"));
@@ -32,12 +38,16 @@ DashboardWidget::DashboardWidget(const FinanceService& finance, const AnalyticsS
       new QPushButton(QIcon(QStringLiteral(":/icons/plus.svg")), tr("Добавить операцию"), this);
   add_button->setProperty("variant", "primary");
 
+  auto* balance_button = new QPushButton(tr("Начальный остаток"), this);
+  balance_button->setProperty("variant", "ghost");
+
   auto* header = new QHBoxLayout;
   header->setSpacing(theme::kSpace);
   header->addWidget(theme::makeLabel(tr("Обзор"), "PageTitle", this));
   header->addStretch();
   header->addWidget(period_);
   header->addSpacing(2 * theme::kSpace);
+  header->addWidget(balance_button);
   header->addWidget(add_button);
 
   balance_card_ = new StatCard(tr("Баланс сейчас"), this);
@@ -107,6 +117,7 @@ DashboardWidget::DashboardWidget(const FinanceService& finance, const AnalyticsS
 
   connect(add_button, &QPushButton::clicked, this, &DashboardWidget::addTransactionRequested);
   connect(show_all, &QPushButton::clicked, this, &DashboardWidget::showAllTransactionsRequested);
+  connect(balance_button, &QPushButton::clicked, this, &DashboardWidget::editOpeningBalance);
   connect(period_, &PeriodSelector::periodChanged, this, &DashboardWidget::refresh);
   connect(&finance_, &FinanceService::transactionsChanged, this, &DashboardWidget::refresh);
 
@@ -157,6 +168,37 @@ void DashboardWidget::refresh() {
   donut_->setSlices(slices);
 
   rebuildRecent();
+}
+
+void DashboardWidget::editOpeningBalance() {
+  QString text = money::formatForEditing(std::abs(finance_.openingBalance()));
+  if (finance_.openingBalance() < 0) text.prepend(QChar(0x2212));
+
+  while (true) {
+    bool accepted = false;
+    text = QInputDialog::getText(this, tr("Начальный остаток"),
+                                 tr("Сколько денег было до первой операции, ₽\n"
+                                    "(отрицательное число означает долг):"),
+                                 QLineEdit::Normal, text, &accepted)
+               .trimmed();
+    if (!accepted) return;
+
+    // money::parse accepts positive amounts only, so the sign and zero are handled here
+    const bool negative = text.startsWith(QLatin1Char('-')) || text.startsWith(QChar(0x2212));
+    const QString digits = negative ? text.mid(1) : text;
+    std::int64_t kopecks = 0;
+    static const QRegularExpression kZero(QStringLiteral("^[0\\s]*([,.]0*)?$"));
+    if (!kZero.match(digits).hasMatch()) {
+      const money::ParseResult parsed = money::parse(digits);
+      if (!parsed.ok()) {
+        QMessageBox::warning(this, tr("Начальный остаток"), parsed.error);
+        continue;
+      }
+      kopecks = negative ? -parsed.kopecks : parsed.kopecks;
+    }
+    // On failure the service reports the reason through operationFailed
+    if (finance_.setOpeningBalance(kopecks)) return;
+  }
 }
 
 void DashboardWidget::rebuildRecent() {
