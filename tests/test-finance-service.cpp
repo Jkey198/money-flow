@@ -297,6 +297,41 @@ private slots:
     QVERIFY(!Period::month(2026, 11).contains(QDate(2026, 12, 1)));
   }
 
+  void openingBalanceShiftsBalanceAndSignals() {
+    FinanceService service;
+    service.reset(sampleData());
+    QVERIFY(service.addTransaction(expense(125000, QDate(2026, 11, 10))));
+
+    QSignalSpy changed(&service, &FinanceService::transactionsChanged);
+    QVERIFY(service.setOpeningBalance(5000000));
+    QCOMPARE(changed.count(), 1);
+    QCOMPARE(qint64(service.openingBalance()), qint64(5000000));
+    QCOMPARE(qint64(service.balanceAt(QDate(2026, 11, 30))), qint64(4875000));
+  }
+
+  void openingBalanceMayBeNegativeAndSameValueIsQuiet() {
+    FinanceService service;
+    service.reset(sampleData());
+
+    QVERIFY(service.setOpeningBalance(-30000));
+    QCOMPARE(qint64(service.balanceAt(QDate(2026, 11, 30))), qint64(-30000));
+
+    QSignalSpy changed(&service, &FinanceService::transactionsChanged);
+    QVERIFY(service.setOpeningBalance(-30000));
+    QCOMPARE(changed.count(), 0);
+  }
+
+  void openingBalanceRejectsHugeValues() {
+    FinanceService service;
+    service.reset(sampleData());
+    QSignalSpy failed(&service, &FinanceService::operationFailed);
+
+    QVERIFY(!service.setOpeningBalance(money::kMaxAmountKopecks + 1));
+    QVERIFY(!service.setOpeningBalance(-money::kMaxAmountKopecks - 1));
+    QCOMPARE(failed.count(), 2);
+    QCOMPARE(qint64(service.openingBalance()), qint64(0));
+  }
+
   void defaultDataHasBothCategoryTypesWithUniqueIds() {
     const FinanceData data = defaultFinanceData();
     QVERIFY(data.transactions.empty());
