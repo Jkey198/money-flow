@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "currency": "RUB",
+  "openingBalanceMoney": 1500000,
+  "transactions": [
+    {
+      "id": 1,
+      "type": "expense",
+      "amountMoney": 190000,
+      "categoryId": 3,
+      "date": "2026-10-02",
+      "description": "Проездной"
+    },
+    {
+      "id": 2,
+      "type": "income",
+      "amountMoney": 6000000,
+      "categoryId": 10,
+      "date": "2026-10-05",
+      "description": "Зарплата"
+    },
+    {
+      "id": 3,
+      "type": "expense",
+      "amountMoney": 1800000,
+      "categoryId": 4,
+      "date": "2026-10-07",
+      "description": "Аренда комнаты"
+    },
+    {
+      "id": 4,
+      "type": "expense",
+      "amountMoney": 420000,
+      "categoryId": 1,
+      "date": "2026-10-12",
+      "description": "Продукты на неделю"
+    },
+    {
+      "id": 5,
+      "type": "expense",
+      "amountMoney": 125000,
+      "categoryId": 2,
+      "date": "2026-10-20",
+      "description": "Кофе и десерт"
+    },
+    {
+      "id": 6,
+      "type": "expense",
+      "amountMoney": 190000,
+      "categoryId": 3,
+      "date": "2026-11-02",
+      "description": "Проездной"
+    },
+    {
+      "id": 7,
+      "type": "expense",
+      "amountMoney": 340000,
+      "categoryId": 1,
+      "date": "2026-11-03",
+      "description": "Продукты на неделю"
+    },
+    {
+      "id": 8,
+      "type": "income",
+      "amountMoney": 6000000,
+      "categoryId": 10,
+      "date": "2026-11-05",
+      "description": "Зарплата"
+    },
+    {
+      "id": 9,
+      "type": "expense",
+      "amountMoney": 1800000,
+      "categoryId": 4,
+      "date": "2026-11-07",
+      "description": "Аренда комнаты"
+    },
+    {
+      "id": 10,
+      "type": "expense",
+      "amountMoney": 79900,
+      "categoryId": 8,
+      "date": "2026-11-10",
+      "description": "Мобильная связь"
+    },
+    {
+      "id": 11,
+      "type": "expense",
+      "amountMoney": 85000,
+      "categoryId": 2,
+      "date": "2026-11-12",
+      "description": "Кофе с друзьями"
+    },
+    {
+      "id": 12,
+      "type": "income",
+      "amountMoney": 1200000,
+      "categoryId": 12,
+      "date": "2026-11-15",
+      "description": "Вёрстка лендинга"
+    },
+    {
+      "id": 13,
+      "type": "expense",
+      "amountMoney": 295000,
+      "categoryId": 1,
+      "date": "2026-11-18",
+      "description": "Продукты"
+    },
+    {
+      "id": 14,
+      "type": "expense",
+      "amountMoney": 150000,
+      "categoryId": 5,
+      "date": "2026-11-22",
+      "description": "Кино"
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "name": "Продукты",
+      "type": "expense",
+      "color": "#3987e5"
+    },
+    {
+      "id": 2,
+      "name": "Кафе и рестораны",
+      "type": "expense",
+      "color": "#d95926"
+    },
+    {
+      "id": 3,
+      "name": "Транспорт",
+      "type": "expense",
+      "color": "#199e70"
+    },
+    {
+      "id": 4,
+      "name": "Жильё и ЖКХ",
+      "type": "expense",
+      "color": "#c98500"
+    },
+    {
+      "id": 5,
+      "name": "Развлечения",
+      "type": "expense",
+      "color": "#d55181"
+    },
+    {
+      "id": 6,
+      "name": "Здоровье",
+      "type": "expense",
+      "color": "#008300"
+    },
+    {
+      "id": 7,
+      "name": "Покупки",
+      "type": "expense",
+      "color": "#9085e9"
+    },
+    {
+      "id": 8,
+      "name": "Связь и подписки",
+      "type": "expense",
+      "color": "#e66767"
+    },
+    {
+      "id": 9,
+      "name": "Прочие расходы",
+      "type": "expense",
+      "color": "#898781"
+    },
+    {
+      "id": 10,
+      "name": "Зарплата",
+      "type": "income",
+      "color": "#3987e5"
+    },
+    {
+      "id": 11,
+      "name": "Стипендия",
+      "type": "income",
+      "color": "#d95926"
+    },
+    {
+      "id": 12,
+      "name": "Фриланс",
+      "type": "income",
+      "color": "#199e70"
+    },
+    {
+      "id": 13,
+      "name": "Подарки",
+      "type": "income",
+      "color": "#c98500"
+    },
+    {
+      "id": 14,
+      "name": "Прочие доходы",
+      "type": "income",
+      "color": "#898781"
+    }
+  ],
+  "budgets": [
+    {
+      "id": 1,
+      "categoryId": 1,
+      "year": 2026,
+      "month": 11,
+      "limitMoney": 600000
+    },
+    {
+      "id": 2,
+      "categoryId": 2,
+      "year": 2026,
+      "month": 11,
+      "limitMoney": 100000
+    },
+    {
+      "id": 3,
+      "categoryId": 5,
+      "year": 2026,
+      "month": 11,
+      "limitMoney": 300000
+    }
+  ]
+}

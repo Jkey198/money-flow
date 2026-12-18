@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Packs each participant's MVP files into a zip that they unpack into their own
-# clone, commit and push. Run from the folder that holds the untracked MVP files.
-# Fails before packing if any untracked file has no owner or more than one.
+# Packs each participant's changed files (modified and new) into a zip that they unpack
+# into their own up-to-date clone, commit and push, in any order.
+# Fails before packing if any changed file has no owner or more than one.
 set -euo pipefail
 
 PARTICIPANTS=4
@@ -10,47 +10,53 @@ out_dir="$repo_root/dist"
 # Global: the EXIT trap runs after main() has returned
 lists_dir=""
 
-# Paths owned by participant $1; a directory covers everything below it.
-# Keep in sync with the ownership table in docs/contributions.md.
+# Paths owned by participant $1 in the current iteration; a directory covers everything
+# below it. Keep in sync with the iteration table in docs/contributions.md.
+# Every file has exactly one owner and no archive depends on another one, so the
+# participants can push in any order.
 owned_paths() {
   case "$1" in
     1)
       printf '%s\n' \
-        .clang-format .editorconfig .gitignore CMakeLists.txt \
-        docs resources scripts/pack-team-archives.sh \
-        src/main.cpp src/ui/theme.h \
+        scripts/pack-team-archives.sh docs report-week.md \
         src/ui/main-window.h src/ui/main-window.cpp \
-        src/ui/dashboard-widget.h src/ui/dashboard-widget.cpp \
-        src/ui/transactions-widget.h src/ui/transactions-widget.cpp \
-        src/ui/transaction-table-model.h src/ui/transaction-table-model.cpp \
-        src/ui/transaction-dialog.h src/ui/transaction-dialog.cpp \
-        src/ui/widgets/stat-card.h src/ui/widgets/stat-card.cpp
+        src/ui/transaction-dialog.cpp \
+        src/services/csv-exporter.h src/services/csv-exporter.cpp \
+        tests/test-csv-exporter.cpp
       ;;
     2)
       printf '%s\n' \
-        src/domain \
         src/services/finance-service.h src/services/finance-service.cpp \
-        tests/test-money.cpp tests/test-finance-service.cpp
+        src/ui/dashboard-widget.h src/ui/dashboard-widget.cpp \
+        tests/test-finance-service.cpp
       ;;
     3)
       printf '%s\n' \
         src/services/analytics-service.h src/services/analytics-service.cpp \
-        src/ui/widgets/donut-chart-widget.h src/ui/widgets/donut-chart-widget.cpp \
-        src/ui/widgets/period-selector.h src/ui/widgets/period-selector.cpp \
         src/ui/analytics-widget.h src/ui/analytics-widget.cpp \
         src/ui/budgets-widget.h src/ui/budgets-widget.cpp \
-        src/ui/budget-dialog.h src/ui/budget-dialog.cpp \
+        src/ui/widgets/trend-chart-widget.h src/ui/widgets/trend-chart-widget.cpp \
         tests/test-analytics-service.cpp
       ;;
     4)
-      # CI goes last, so its first run sees the complete tree
       printf '%s\n' \
-        src/data \
+        src/services/command-parser.h src/services/command-parser.cpp \
         src/services/filter-criteria.h \
         src/services/filter-engine.h src/services/filter-engine.cpp \
-        tests/test-finance-repository.cpp tests/test-filter-engine.cpp \
-        examples .github
+        src/ui/transactions-widget.h src/ui/transactions-widget.cpp \
+        src/ui/widgets/command-bar.h src/ui/widgets/command-bar.cpp \
+        resources/styles/dark.qss \
+        tests/test-command-parser.cpp tests/test-filter-engine.cpp \
+        .github
       ;;
+  esac
+}
+
+# Personal notes that must never reach an archive
+is_ignored() {
+  case "$1" in
+    doc.md | doc-easy.md) return 0 ;;
+    *) return 1 ;;
   esac
 }
 
@@ -74,10 +80,11 @@ main() {
     exit 1
   fi
 
-  local untracked
-  untracked="$(git ls-files --others --exclude-standard)"
-  if [[ -z "$untracked" ]]; then
-    echo "Неотслеживаемых файлов нет: упаковывать нечего" >&2
+  # Modified and new files; deleted ones cannot be packed. Renames are not supported
+  local changed
+  changed="$(git status --porcelain --untracked-files=all | grep -v '^ \?D' | cut -c4- | sort)"
+  if [[ -z "$changed" ]]; then
+    echo "Изменённых и новых файлов нет: упаковывать нечего" >&2
     exit 1
   fi
 
@@ -86,6 +93,7 @@ main() {
 
   local errors=0 file owners owner_count participant path
   while IFS= read -r file; do
+    if is_ignored "$file"; then continue; fi
     owners="$(owners_of "$file")"
     owner_count="$(printf '%s' "$owners" | grep -c . || true)"
     if [[ "$owner_count" -eq 0 ]]; then
@@ -97,7 +105,7 @@ main() {
     else
       echo "$file" >> "$lists_dir/$owners.txt"
     fi
-  done <<< "$untracked"
+  done <<< "$changed"
 
   # A path that matches nothing is a typo or a file that was renamed
   for ((participant = 1; participant <= PARTICIPANTS; ++participant)); do
@@ -129,7 +137,8 @@ main() {
   done
 
   echo
-  echo "Порядок пушей: участник 1 → 2 → 3 → 4. Шаги для каждого: docs/contributions.md"
+  echo "Порядок пушей любой: архивы не пересекаются и не зависят друг от друга."
+  echo "Шаги для каждого: docs/contributions.md"
 }
 
 main "$@"
