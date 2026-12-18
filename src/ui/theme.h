@@ -1,5 +1,4 @@
 #pragma once
-
 #include <QColor>
 #include <QFile>
 #include <QFrame>
@@ -14,163 +13,168 @@
 #include <QStyle>
 #include <QVariant>
 
-// Design tokens: the only place with raw colors. dark.qss refers to them as @token,
-// custom-painted widgets read them through color().
 namespace theme {
 
-struct Token {
-  const char* name;
-  const char* value;
+enum class Mode {
+    Dark,
+    Light
 };
 
-// Contrast checked against surface-card (#1E2128): text-primary 13.9:1, text-secondary 7.4:1,
-// text-muted 5.2:1, income 7.7:1, expense 6.4:1, border-input 3.4:1, white on accent 4.5:1
+struct Token {
+    const char* name;
+    const char* dark_value;
+    const char* light_value;
+};
+
 // clang-format off
 constexpr Token kTokens[] = {
-    {"window", "#121418"},
-    {"sidebar", "#171A1F"},
-    {"surface-card", "#1E2128"},
-    {"surface-raised", "#262A32"},
-    {"surface-hover", "#2C313A"},
-    {"surface-pressed", "#333945"},
-    {"selection", "#2B3766"},
-    {"border", "#2E333D"},
-    {"border-input", "#6B7385"},
-    {"text-primary", "#ECEEF2"},
-    {"text-secondary", "#A9B0BC"},
-    {"text-muted", "#8A92A1"},
-    {"text-disabled", "#5F6673"},
-    {"text-on-accent", "#FFFFFF"},
-    {"accent", "#4F6BED"},
-    {"accent-hover", "#4560DB"},
-    {"accent-pressed", "#3B53C4"},
-    {"accent-soft", "#7B93FF"},
-    {"income", "#35C99A"},
-    {"expense", "#FF7B6B"},
-    {"danger", "#FF8A80"},
-    {"danger-surface", "#3A2226"},
-    {"warning", "#F2B84B"},
+    { "window",          "#121418", "#F5F6F8" },
+    { "sidebar",         "#171A1F", "#FFFFFF" },
+    { "surface-card",    "#1E2128", "#FFFFFF" },
+    { "surface-raised",  "#262A32", "#F0F1F3" },
+    { "surface-hover",   "#2C313A", "#E8E9EB" },
+    { "surface-pressed", "#333945", "#DDE0E4" },
+    { "selection",       "#2B3766", "#D6E4FF" },
+    { "border",          "#2E333D", "#D1D5DB" },
+    { "border-input",    "#6B7385", "#9CA3AF" },
+    { "text-primary",    "#ECEEF2", "#111827" },
+    { "text-secondary",  "#A9B0BC", "#4B5563" },
+    { "text-muted",      "#8A92A1", "#6B7280" },
+    { "text-disabled",   "#5F6673", "#9CA3AF" },
+    { "text-on-accent",  "#FFFFFF", "#FFFFFF" },
+    { "accent",          "#4F6BED", "#4F6BED" },
+    { "accent-hover",    "#4560DB", "#4560DB" },
+    { "accent-pressed",  "#3B53C4", "#3B53C4" },
+    { "accent-soft",     "#7B93FF", "#7B93FF" },
+    { "income",          "#35C99A", "#059669" },
+    { "expense",         "#FF7B6B", "#DC2626" },
+    { "danger",          "#FF8A80", "#EF4444" },
+    { "danger-surface",  "#3A2226", "#FEE2E2" },
+    { "warning",         "#F2B84B", "#F59E0B" },
 };
 // clang-format on
 
-// 8 px grid
 constexpr int kSpace = 8;
 constexpr int kPagePadding = 3 * kSpace;
 constexpr int kCardPadding = 2 * kSpace;
 constexpr int kCardRadius = 12;
 
+inline Mode& currentMode() {
+    static Mode mode = Mode::Dark;
+    return mode;
+}
+
+inline void setMode(Mode mode) {
+    currentMode() = mode;
+}
+
+inline Mode mode() {
+    return currentMode();
+}
+
 inline const Token* findToken(const QString& name) {
-  for (const Token& token : kTokens) {
-    if (name == QLatin1String(token.name)) return &token;
-  }
-  return nullptr;
-}
-
-// For code: an unknown name is a programming error
-inline QColor color(const char* name) {
-  const Token* token = findToken(QLatin1String(name));
-  Q_ASSERT_X(token != nullptr, "theme::color", name);
-  return token ? QColor(QLatin1String(token->value)) : QColor(Qt::magenta);
-}
-
-// Loads a style sheet and replaces every @token with its value. Unknown names (a typo, or an
-// "@" in a comment) stay as written and produce a warning instead of aborting the app.
-inline QString loadStyleSheet(const QString& path) {
-  QFile file(path);
-  if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return {};
-  const QString source = QString::fromUtf8(file.readAll());
-
-  static const QRegularExpression kPlaceholder(QStringLiteral("@([a-z-]+)"));
-  QString result;
-  int last = 0;
-  auto it = kPlaceholder.globalMatch(source);
-  while (it.hasNext()) {
-    const QRegularExpressionMatch match = it.next();
-    result += source.midRef(last, match.capturedStart() - last);
-    if (const Token* token = findToken(match.captured(1))) {
-      result += QLatin1String(token->value);
-    } else {
-      qWarning("theme: unknown style token %s", qPrintable(match.captured(0)));
-      result += match.captured(0);
+    for (const Token& token : kTokens) {
+        if (name == QLatin1String(token.name)) return &token;
     }
-    last = match.capturedEnd();
-  }
-  result += source.midRef(last);
-  return result;
+    return nullptr;
 }
 
-// Palette for parts the style sheet does not reach (calendar popup, message boxes)
+inline QColor color(const char* name) {
+    const Token* token = findToken(QLatin1String(name));
+    Q_ASSERT_X(token != nullptr, "theme::color", name);
+    if (!token) return QColor(Qt::magenta);
+    const char* value = (currentMode() == Mode::Dark) ? token->dark_value : token->light_value;
+    return QColor(QLatin1String(value));
+}
+
+inline QString loadStyleSheet(const QString& path) {
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return {};
+    const QString source = QString::fromUtf8(file.readAll());
+    static const QRegularExpression kPlaceholder(QStringLiteral("@([a-z-]+)"));
+    QString result;
+    int last = 0;
+    auto it = kPlaceholder.globalMatch(source);
+    while (it.hasNext()) {
+        const QRegularExpressionMatch match = it.next();
+        result += source.midRef(last, match.capturedStart() - last);
+        if (const Token* token = findToken(match.captured(1))) {
+            const char* value = (currentMode() == Mode::Dark) ? token->dark_value : token->light_value;
+            result += QLatin1String(value);
+        } else {
+            qWarning("theme: unknown style token %s", qPrintable(match.captured(0)));
+            result += match.captured(0);
+        }
+        last = match.capturedEnd();
+    }
+    result += source.midRef(last);
+    return result;
+}
+
 inline QPalette palette() {
-  QPalette result;
-  result.setColor(QPalette::Window, color("window"));
-  result.setColor(QPalette::WindowText, color("text-primary"));
-  result.setColor(QPalette::Base, color("surface-raised"));
-  result.setColor(QPalette::AlternateBase, color("surface-card"));
-  result.setColor(QPalette::Text, color("text-primary"));
-  result.setColor(QPalette::Button, color("surface-raised"));
-  result.setColor(QPalette::ButtonText, color("text-primary"));
-  result.setColor(QPalette::Highlight, color("accent"));
-  result.setColor(QPalette::HighlightedText, color("text-on-accent"));
-  result.setColor(QPalette::ToolTipBase, color("surface-raised"));
-  result.setColor(QPalette::ToolTipText, color("text-primary"));
-  result.setColor(QPalette::PlaceholderText, color("text-muted"));
-  result.setColor(QPalette::Link, color("accent-soft"));
-  for (const QPalette::ColorRole role :
-       {QPalette::WindowText, QPalette::Text, QPalette::ButtonText}) {
-    result.setColor(QPalette::Disabled, role, color("text-disabled"));
-  }
-  return result;
+    QPalette result;
+    result.setColor(QPalette::Window, color("window"));
+    result.setColor(QPalette::WindowText, color("text-primary"));
+    result.setColor(QPalette::Base, color("surface-raised"));
+    result.setColor(QPalette::AlternateBase, color("surface-card"));
+    result.setColor(QPalette::Text, color("text-primary"));
+    result.setColor(QPalette::Button, color("surface-raised"));
+    result.setColor(QPalette::ButtonText, color("text-primary"));
+    result.setColor(QPalette::Highlight, color("accent"));
+    result.setColor(QPalette::HighlightedText, color("text-on-accent"));
+    result.setColor(QPalette::ToolTipBase, color("surface-raised"));
+    result.setColor(QPalette::ToolTipText, color("text-primary"));
+    result.setColor(QPalette::PlaceholderText, color("text-muted"));
+    result.setColor(QPalette::Link, color("accent-soft"));
+    for (const QPalette::ColorRole role :
+         {QPalette::WindowText, QPalette::Text, QPalette::ButtonText}) {
+        result.setColor(QPalette::Disabled, role, color("text-disabled"));
+    }
+    return result;
 }
 
-// Dynamic properties drive QSS selectors such as QLabel[tone="income"];
-// a changed property needs a re-polish to take effect
 inline void setStyleProperty(QWidget* widget, const char* name, const QVariant& value) {
-  if (widget->property(name) == value) return;
-  widget->setProperty(name, value);
-  widget->style()->unpolish(widget);
-  widget->style()->polish(widget);
+    if (widget->property(name) == value) return;
+    widget->setProperty(name, value);
+    widget->style()->unpolish(widget);
+    widget->style()->polish(widget);
 }
 
 inline QFrame* makeCard(QWidget* parent = nullptr) {
-  auto* card = new QFrame(parent);
-  card->setObjectName(QStringLiteral("Card"));
-  return card;
+    auto* card = new QFrame(parent);
+    card->setObjectName(QStringLiteral("Card"));
+    return card;
 }
 
 inline QLabel* makeLabel(const QString& text, const char* object_name, QWidget* parent = nullptr) {
-  auto* label = new QLabel(text, parent);
-  label->setObjectName(QLatin1String(object_name));
-  return label;
+    auto* label = new QLabel(text, parent);
+    label->setObjectName(QLatin1String(object_name));
+    return label;
 }
 
 inline QLabel* makeRoleLabel(const QString& text, const char* role, QWidget* parent = nullptr) {
-  auto* label = new QLabel(text, parent);
-  label->setProperty("role", QLatin1String(role));
-  return label;
+    auto* label = new QLabel(text, parent);
+    label->setProperty("role", QLatin1String(role));
+    return label;
 }
 
-// Category color marker for combo boxes and tables; identity is never color-only,
-// the name is always printed next to it
 inline QIcon dotIcon(const QColor& color) {
-  // Table models ask for icons on every repaint
-  static QHash<QRgb, QIcon> cache;
-  const auto cached = cache.constFind(color.rgba());
-  if (cached != cache.constEnd()) return *cached;
-
-  constexpr int kSize = 12;
-  QPixmap pixmap(kSize * 2, kSize * 2);
-  pixmap.setDevicePixelRatio(2.0);
-  pixmap.fill(Qt::transparent);
-  QPainter painter(&pixmap);
-  painter.setRenderHint(QPainter::Antialiasing);
-  painter.setPen(Qt::NoPen);
-  painter.setBrush(color);
-  painter.drawRoundedRect(QRectF(1, 1, kSize - 2, kSize - 2), 3, 3);
-  painter.end();
-  // Same pixmap when selected: the style would otherwise tint the category color
-  QIcon icon(pixmap);
-  icon.addPixmap(pixmap, QIcon::Selected);
-  return *cache.insert(color.rgba(), icon);
+    static QHash<QRgb, QIcon> cache;
+    const auto cached = cache.constFind(color.rgba());
+    if (cached != cache.constEnd()) return *cached;
+    constexpr int kSize = 12;
+    QPixmap pixmap(kSize * 2, kSize * 2);
+    pixmap.setDevicePixelRatio(2.0);
+    pixmap.fill(Qt::transparent);
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(color);
+    painter.drawRoundedRect(QRectF(1, 1, kSize - 2, kSize - 2), 3, 3);
+    painter.end();
+    QIcon icon(pixmap);
+    icon.addPixmap(pixmap, QIcon::Selected);
+    return *cache.insert(color.rgba(), icon);
 }
 
 }  // namespace theme

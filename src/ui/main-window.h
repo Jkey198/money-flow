@@ -33,10 +33,12 @@ public slots:
   void addTransaction();
   void editTransaction(std::uint64_t id);
   void showPage(int page);
+  void toggleTheme();
 
 private:
   QWidget* createSidebar();
   void exportCsv();
+  void applyTheme();
 
   FinanceService& finance_;
   AnalyticsService analytics_;
@@ -50,4 +52,5 @@ private:
   QLabel* status_label_ = nullptr;
   QLabel* data_path_label_ = nullptr;
   int status_generation_ = 0;
+  
 };

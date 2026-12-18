@@ -16,8 +16,11 @@
 #include "ui/theme.h"
 #include "ui/widgets/donut-chart-widget.h"
 #include "ui/widgets/period-selector.h"
+#include "ui/widgets/trend-chart-widget.h"
 
 namespace {
+
+constexpr int kTrendMonths = 6;
 
 enum Column { CategoryColumn, AmountColumn, ShareColumn, ColumnCount };
 
@@ -108,12 +111,24 @@ AnalyticsWidget::AnalyticsWidget(const FinanceService& finance, const AnalyticsS
   content->addWidget(chart_card, 3);
   content->addWidget(table_card, 2);
 
+  // Trend card: the last months up to the selected one, independent of the type switch
+  QFrame* trend_card = theme::makeCard(this);
+  trend_ = new TrendChartWidget(trend_card);
+  auto* trend_layout = new QVBoxLayout(trend_card);
+  trend_layout->setContentsMargins(theme::kCardPadding, theme::kCardPadding, theme::kCardPadding,
+                                   theme::kCardPadding);
+  trend_layout->setSpacing(theme::kSpace);
+  trend_layout->addWidget(
+      theme::makeLabel(tr("Динамика за %1 месяцев").arg(kTrendMonths), "CardTitle", trend_card));
+  trend_layout->addWidget(trend_);
+
   auto* layout = new QVBoxLayout(this);
   layout->setContentsMargins(theme::kPagePadding, theme::kPagePadding, theme::kPagePadding,
                              theme::kPagePadding);
   layout->setSpacing(3 * theme::kSpace);
   layout->addLayout(header);
   layout->addLayout(content, 1);
+  layout->addWidget(trend_card);
 
   connect(expense_button_, &QPushButton::clicked, this,
           [this] { setType(TransactionType::Expense); });
@@ -159,6 +174,8 @@ void AnalyticsWidget::refresh() {
         tr("Всего %1. Больше всего — «%2»: %3 %")
             .arg(money::format(total), totals.front().name, locale.toString(top_share, 'f', 1)));
   }
+
+  trend_->setMonths(analytics_.monthlyTotals(period.from, kTrendMonths));
 
   table_->setRowCount(int(totals.size()));
   for (int row = 0; row < int(totals.size()); ++row) {

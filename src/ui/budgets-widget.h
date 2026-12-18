@@ -23,6 +23,7 @@ public:
 public slots:
   void refresh();
   void addBudget();
+  void copyFromPreviousMonth();
 
 private:
   void editBudget(const Budget& budget);

@@ -38,12 +38,15 @@ BudgetsWidget::BudgetsWidget(FinanceService& finance, const AnalyticsService& an
       new QPushButton(QIcon(QStringLiteral(":/icons/plus.svg")), tr("Добавить лимит"), this);
   add_button->setProperty("variant", "primary");
 
+  auto* copy_button = new QPushButton(tr("Скопировать с прошлого месяца"), this);
+
   auto* header = new QHBoxLayout;
   header->setSpacing(theme::kSpace);
   header->addWidget(theme::makeLabel(tr("Бюджеты"), "PageTitle", this));
   header->addStretch();
   header->addWidget(period_);
   header->addSpacing(2 * theme::kSpace);
+  header->addWidget(copy_button);
   header->addWidget(add_button);
 
   summary_ = theme::makeRoleLabel(QString(), "secondary", this);
@@ -94,6 +97,7 @@ BudgetsWidget::BudgetsWidget(FinanceService& finance, const AnalyticsService& an
   layout->addWidget(stack_, 1);
 
   connect(add_button, &QPushButton::clicked, this, &BudgetsWidget::addBudget);
+  connect(copy_button, &QPushButton::clicked, this, &BudgetsWidget::copyFromPreviousMonth);
   connect(empty_add, &QPushButton::clicked, this, &BudgetsWidget::addBudget);
   connect(period_, &PeriodSelector::periodChanged, this, &BudgetsWidget::refresh);
   connect(&finance_, &FinanceService::transactionsChanged, this, &BudgetsWidget::refresh);
@@ -221,6 +225,29 @@ void BudgetsWidget::addBudget() {
                       this);
   if (dialog.exec() != QDialog::Accepted) return;
   finance_.setBudget(dialog.categoryId(), period_->year(), period_->month(), dialog.limitMoney());
+}
+
+void BudgetsWidget::copyFromPreviousMonth() {
+  const QDate previous = QDate(period_->year(), period_->month(), 1).addMonths(-1);
+  std::set<std::uint64_t> taken;
+  for (const Budget& budget : finance_.budgetsForMonth(period_->year(), period_->month())) {
+    taken.insert(budget.category_id);
+  }
+
+  // Limits already set this month win: copying never overwrites
+  int copied = 0;
+  for (const Budget& budget : finance_.budgetsForMonth(previous.year(), previous.month())) {
+    if (taken.count(budget.category_id) != 0) continue;
+    if (finance_.setBudget(budget.category_id, period_->year(), period_->month(),
+                           budget.limit_money)) {
+      ++copied;
+    }
+  }
+  if (copied == 0) {
+    QMessageBox::information(
+        this, tr("Копирование лимитов"),
+        tr("Нечего копировать: в прошлом месяце нет лимитов или все они уже заданы в этом."));
+  }
 }
 
 void BudgetsWidget::editBudget(const Budget& budget) {

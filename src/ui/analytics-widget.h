@@ -12,6 +12,7 @@ class QLabel;
 class QPushButton;
 class QStackedWidget;
 class QTableWidget;
+class TrendChartWidget;
 
 // Month breakdown by category: donut chart plus the same numbers as a table
 class AnalyticsWidget : public QWidget {
@@ -39,4 +40,5 @@ private:
   DonutChartWidget* donut_ = nullptr;
   QStackedWidget* table_stack_ = nullptr;
   QTableWidget* table_ = nullptr;
+  TrendChartWidget* trend_ = nullptr;
 };
