@@ -1,7 +1,5 @@
 #include <vector>
-
 #include <QtTest>
-
 #include "services/csv-exporter.h"
 
 namespace {
@@ -26,16 +24,22 @@ class TestCsvExporter : public QObject {
   Q_OBJECT
 
 private slots:
+  // Pin the locale so the column separator (comma) and the decimal point (dot)
+  // are deterministic on any machine, not just en_US.
+  void initTestCase() {
+    QLocale::setDefault(QLocale::c());
+  }
+
   void emptyListHasBomAndHeaderOnly() {
     const QString csv = CsvExporter::toCsv({}, categories());
 
     QCOMPARE(csv.front(), QChar(0xFEFF));
     const QStringList lines = linesOf(csv);
     QCOMPARE(lines.size(), 1);
-    QCOMPARE(lines[0].mid(1), QStringLiteral("Дата;Тип;Категория;Сумма, ₽;Описание"));
+    QCOMPARE(lines[0].mid(1), QStringLiteral("Дата,Тип,Категория,Сумма,Описание"));
   }
 
-  void writesRowsOldestFirstWithDecimalComma() {
+  void writesRowsOldestFirstWithDecimalDot() {
     const std::vector<Transaction> transactions = {
         {1, TransactionType::Expense, 125000, 1, QDate(2026, 11, 10), QStringLiteral("Рынок")},
         {2, TransactionType::Income, 5000099, 2, QDate(2026, 11, 3), QString()},
@@ -44,11 +48,13 @@ private slots:
     const QStringList lines = linesOf(CsvExporter::toCsv(transactions, categories()));
 
     QCOMPARE(lines.size(), 3);
-    QCOMPARE(lines[1], QStringLiteral("03.11.2026;Доход;Зарплата;50000,99;"));
-    QCOMPARE(lines[2], QStringLiteral("10.11.2026;Расход;Продукты;1250,00;Рынок"));
+    QCOMPARE(lines[1], QStringLiteral("03.11.2026,Доход,Зарплата,50000.99,"));
+    QCOMPARE(lines[2], QStringLiteral("10.11.2026,Расход,Продукты,1250.00,Рынок"));
   }
 
   void quotesSeparatorsQuotesAndLineBreaks() {
+    // A comma is now the column separator, so it must be quoted too.
+    QCOMPARE(CsvExporter::escapeField(QStringLiteral("a,b")), QStringLiteral("\"a,b\""));
     QCOMPARE(CsvExporter::escapeField(QStringLiteral("a;b")), QStringLiteral("\"a;b\""));
     QCOMPARE(CsvExporter::escapeField(QStringLiteral("say \"hi\"")),
              QStringLiteral("\"say \"\"hi\"\"\""));
@@ -69,7 +75,7 @@ private slots:
 
     const QStringList lines = linesOf(CsvExporter::toCsv(transactions, categories()));
 
-    QCOMPARE(lines[1], QStringLiteral("01.11.2026;Расход;Без категории;1,00;x"));
+    QCOMPARE(lines[1], QStringLiteral("01.11.2026,Расход,Без категории,1.00,x"));
   }
 };
 
