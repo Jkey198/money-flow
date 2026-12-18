@@ -29,7 +29,7 @@ public slots:
 private:
   TransactionType selectedType() const;
   void onTypeChanged();
-  void reloadCategories(std::uint64_t preferred_id);
+  void reloadCategories(std::uint64_t preferred_id, const QString& default_name = QString() );
   void showFieldError(QLabel* label, QWidget* field, const QString& message);
   void clearFieldError(QLabel* label, QWidget* field);
 

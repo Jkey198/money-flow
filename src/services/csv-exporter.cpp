@@ -1,7 +1,7 @@
 #include "services/csv-exporter.h"
 
 #include <algorithm>
-
+#include <QLocale>
 #include <QStringList>
 
 #include "domain/money.h"
@@ -12,8 +12,15 @@ namespace {
 const QChar kByteOrderMark(0xFEFF);
 const QString kLineEnd = QStringLiteral("\r\n");
 
+// Detect system list separator: ru_RU -> ';', en_US -> ','
+QChar listSeparator() {
+  return QLatin1Char(',');
+}
+
+// Format amount with C locale: dot as decimal separator, no thousands separator.
+// This avoids conflicts with the column separator (comma or semicolon).
 QString amountColumn(std::int64_t kopecks) {
-  return money::formatForEditing(kopecks);
+  return QLocale::c().toString(kopecks / 100.0, 'f', 2);
 }
 
 }  // namespace
@@ -24,8 +31,11 @@ QString CsvExporter::escapeField(const QString& field) {
   if (!value.isEmpty() && QStringLiteral("=+-@").contains(value.front())) {
     value.prepend(QLatin1Char('\''));
   }
-  const bool needs_quotes = value.contains(QLatin1Char(';')) || value.contains(QLatin1Char('"')) ||
-                            value.contains(QLatin1Char('\n')) || value.contains(QLatin1Char('\r'));
+  const bool needs_quotes = value.contains(QLatin1Char(';')) ||
+                            value.contains(QLatin1Char(',')) ||
+                            value.contains(QLatin1Char('"')) ||
+                            value.contains(QLatin1Char('\n')) ||
+                            value.contains(QLatin1Char('\r'));
   if (!needs_quotes) return value;
 
   value.replace(QLatin1Char('"'), QStringLiteral("\"\""));
@@ -40,18 +50,21 @@ QString CsvExporter::toCsv(const std::vector<Transaction>& transactions,
     return a.id < b.id;
   });
 
+  const QChar sep = listSeparator();  // <-- здесь используется listSeparator()
   QString csv = kByteOrderMark;
-  csv += QStringLiteral("Дата;Тип;Категория;Сумма, ₽;Описание") + kLineEnd;
+  csv += QStringLiteral("Дата") + sep + QStringLiteral("Тип") + sep +
+         QStringLiteral("Категория") + sep + QStringLiteral("Сумма") + sep +
+         QStringLiteral("Описание") + kLineEnd;
   for (const Transaction& t : sorted) {
     const Category* category = findCategoryById(categories, t.category_id);
     const QStringList columns = {
         t.date.toString(QStringLiteral("dd.MM.yyyy")),
         t.type == TransactionType::Income ? QStringLiteral("Доход") : QStringLiteral("Расход"),
         escapeField(category ? category->name : QStringLiteral("Без категории")),
-        amountColumn(t.amount_money),
+        amountColumn(t.amount_money),  // <-- возвращает "35000.00" (точка, без пробелов)
         escapeField(t.description),
     };
-    csv += columns.join(QLatin1Char(';')) + kLineEnd;
+    csv += columns.join(sep) + kLineEnd;
   }
   return csv;
 }

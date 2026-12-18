@@ -19,6 +19,7 @@ TransactionDialog::TransactionDialog(const FinanceService& finance, QWidget* par
   setWindowTitle(tr("Операция"));
   setModal(true);
   setMinimumWidth(460);
+  
 
   title_ = theme::makeLabel(tr("Новая операция"), "PageTitle", this);
 
@@ -148,19 +149,36 @@ TransactionType TransactionDialog::selectedType() const {
 }
 
 void TransactionDialog::onTypeChanged() {
-  reloadCategories(category_combo_->currentData().toULongLong());
-  // After switching the type the user usually types the amount next
+  const QString default_name = (selectedType() == TransactionType::Expense)
+      ? tr("Обед с коллегами")
+      : tr("Подарок от друга");
+  reloadCategories(0, default_name);
+  
+  description_edit_->setPlaceholderText(
+      tr("Необязательно, например «%1»").arg(default_name));
+  
   if (amount_edit_->text().isEmpty()) amount_edit_->setFocus();
 }
 
-void TransactionDialog::reloadCategories(std::uint64_t preferred_id) {
+void TransactionDialog::reloadCategories(std::uint64_t preferred_id, const QString& default_name) {
   category_combo_->clear();
   for (const Category& category : finance_.categoriesOfType(selectedType())) {
     category_combo_->addItem(theme::dotIcon(QColor(category.color)), category.name,
                              QVariant::fromValue<qulonglong>(category.id));
   }
-  const int preferred = category_combo_->findData(QVariant::fromValue<qulonglong>(preferred_id));
-  category_combo_->setCurrentIndex(preferred >= 0 ? preferred : 0);
+  int preferred = category_combo_->findData(QVariant::fromValue<qulonglong>(preferred_id));
+  if (preferred >= 0) {
+    category_combo_->setCurrentIndex(preferred);
+    return;
+  }
+  if (!default_name.isEmpty()) {
+    preferred = category_combo_->findText(default_name);
+    if (preferred >= 0) {
+      category_combo_->setCurrentIndex(preferred);
+      return;
+    }
+  }
+  category_combo_->setCurrentIndex(0);
 }
 
 void TransactionDialog::showFieldError(QLabel* label, QWidget* field, const QString& message) {
