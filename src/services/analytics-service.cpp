@@ -36,7 +36,7 @@ std::vector<CategoryTotal> AnalyticsService::totalsByCategory(TransactionType ty
 
   // Keep the largest slices and sum the tail; survivors keep their own colors
   const auto tail = totals.begin() + (max_slices - 1);
-  CategoryTotal other{0, QStringLiteral("Другое"), QString::fromLatin1(kNeutralCategoryColor), 0};
+  CategoryTotal other{0, QStringLiteral("Другое"), QString::fromLatin1(kOtherSliceColor), 0};
   other.amount_money = std::accumulate(tail, totals.end(), std::int64_t{0},
                                        [](std::int64_t sum, const CategoryTotal& total) {
                                          return money::saturatingAdd(sum, total.amount_money);
@@ -44,6 +44,31 @@ std::vector<CategoryTotal> AnalyticsService::totalsByCategory(TransactionType ty
   totals.erase(tail, totals.end());
   totals.push_back(other);
   return totals;
+}
+
+std::vector<MonthTotal> AnalyticsService::monthlyTotals(const QDate& last_month, int months) const {
+  std::vector<MonthTotal> result;
+  if (months < 1 || !last_month.isValid()) return result;
+
+  // addMonths() on the 1st never clamps the day, so the year rolls over correctly
+  const QDate last_first(last_month.year(), last_month.month(), 1);
+  for (int i = months - 1; i >= 0; --i) {
+    const QDate first = last_first.addMonths(-i);
+    result.push_back({first.year(), first.month(), 0, 0});
+  }
+
+  const QDate from = QDate(result.front().year, result.front().month, 1);
+  const QDate to = last_first.addMonths(1).addDays(-1);
+  for (const Transaction& t : finance_.transactions()) {
+    if (t.date < from || t.date > to) continue;
+    const auto it = std::find_if(result.begin(), result.end(), [&t](const MonthTotal& m) {
+      return m.year == t.date.year() && m.month == t.date.month();
+    });
+    if (it == result.end()) continue;
+    std::int64_t& sum = t.type == TransactionType::Income ? it->income_money : it->expenses_money;
+    sum = money::saturatingAdd(sum, t.amount_money);
+  }
+  return result;
 }
 
 std::vector<BudgetProgress> AnalyticsService::budgetProgress(int year, int month) const {
