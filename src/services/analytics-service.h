@@ -19,6 +19,17 @@ struct CategoryTotal {
   std::int64_t amount_money = 0;
 };
 
+// Distinct from kNeutralCategoryColor: the folded bucket must not look like a real category
+// that is also grey, e.g. "Прочие расходы"
+constexpr char kOtherSliceColor[] = "#C3C2B7";
+
+struct MonthTotal {
+  int year = 0;
+  int month = 0;
+  std::int64_t income_money = 0;
+  std::int64_t expenses_money = 0;
+};
+
 struct BudgetProgress {
   Budget budget;
   QString category_name;
@@ -45,6 +56,9 @@ public:
   std::vector<CategoryTotal> totalsByCategory(TransactionType type, const QDate& from,
                                               const QDate& to,
                                               int max_slices = kDefaultMaxSlices) const;
+  // `months` calendar months ending with the month of `last_month`, oldest first;
+  // months without operations are present with zero totals
+  std::vector<MonthTotal> monthlyTotals(const QDate& last_month, int months) const;
   // Most critical (highest spent/limit ratio) first
   std::vector<BudgetProgress> budgetProgress(int year, int month) const;
   std::vector<Transaction> recentTransactions(std::size_t count) const;
