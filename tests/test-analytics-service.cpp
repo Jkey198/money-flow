@@ -1,4 +1,4 @@
-  #include <QtTest>
+#include <QtTest>
 
 #include "domain/default-categories.h"
 #include "domain/period.h"
@@ -104,7 +104,8 @@ private slots:
     QCOMPARE(totals[2].category_id, std::uint64_t(6));
     QCOMPARE(totals[3].category_id, std::uint64_t(0));
     QCOMPARE(totals[3].name, QStringLiteral("Другое"));
-    QCOMPARE(totals[3].color, QString::fromLatin1(kNeutralCategoryColor));
+    QCOMPARE(totals[3].color, QString::fromLatin1(kOtherSliceColor));
+    QVERIFY(QString::fromLatin1(kOtherSliceColor) != QString::fromLatin1(kNeutralCategoryColor));
     // Categories 1..5 are folded: 1000 + 2000 + ... + 5000
     QCOMPARE(qint64(totals[3].amount_money), qint64(15000));
   }
@@ -151,6 +152,46 @@ private slots:
     QVERIFY(!progress[1].isExceeded());
     QCOMPARE(qint64(progress[1].spent_money), qint64(0));
     QCOMPARE(progress[1].ratio(), 0.0);
+  }
+
+  void monthlyTotalsCoverEmptyMonthsAndYearRollover() {
+    FinanceService finance;
+    finance.reset(eightExpenseCategories());
+    addExpense(finance, 1, 1000, QDate(2026, 12, 5));
+    addExpense(finance, 1, 500, QDate(2026, 12, 31));
+    addExpense(finance, 1, 700, QDate(2027, 2, 1));
+    // Outside the window: must not leak into any month
+    addExpense(finance, 1, 9999, QDate(2026, 10, 31));
+    addExpense(finance, 1, 9999, QDate(2027, 3, 1));
+    Transaction salary;
+    salary.type = TransactionType::Income;
+    salary.category_id = 100;
+    salary.amount_money = 50000;
+    salary.date = QDate(2027, 1, 10);
+    QVERIFY(finance.addTransaction(salary));
+    const AnalyticsService analytics(finance);
+
+    const auto totals = analytics.monthlyTotals(QDate(2027, 2, 15), 3);
+
+    QCOMPARE(totals.size(), std::size_t(3));
+    QCOMPARE(totals[0].year, 2026);
+    QCOMPARE(totals[0].month, 12);
+    QCOMPARE(qint64(totals[0].expenses_money), qint64(1500));
+    QCOMPARE(totals[1].year, 2027);
+    QCOMPARE(totals[1].month, 1);
+    QCOMPARE(qint64(totals[1].income_money), qint64(50000));
+    QCOMPARE(qint64(totals[1].expenses_money), qint64(0));
+    QCOMPARE(totals[2].month, 2);
+    QCOMPARE(qint64(totals[2].expenses_money), qint64(700));
+  }
+
+  void monthlyTotalsRejectsBadArguments() {
+    FinanceService finance;
+    finance.reset(eightExpenseCategories());
+    const AnalyticsService analytics(finance);
+
+    QVERIFY(analytics.monthlyTotals(QDate(2026, 11, 1), 0).empty());
+    QVERIFY(analytics.monthlyTotals(QDate(), 6).empty());
   }
 
   void recentTransactionsAreNewestFirst() {
