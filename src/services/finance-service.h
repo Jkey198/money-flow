@@ -25,6 +25,8 @@ public:
   const std::vector<Category>& categories() const { return data_.categories; }
   const std::vector<Budget>& budgets() const { return data_.budgets; }
   std::int64_t openingBalance() const { return data_.opening_balance_money; }
+  // May be negative (debt at the start); changes every balance, so it signals like an operation
+  bool setOpeningBalance(std::int64_t balance_money);
 
   const Transaction* findTransaction(std::uint64_t id) const;
   const Category* findCategory(std::uint64_t id) const;

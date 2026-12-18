@@ -19,7 +19,7 @@ class DashboardWidget : public QWidget {
   Q_OBJECT
 
 public:
-  DashboardWidget(const FinanceService& finance, const AnalyticsService& analytics,
+  DashboardWidget(FinanceService& finance, const AnalyticsService& analytics,
                   QWidget* parent = nullptr);
 
 public slots:
@@ -31,9 +31,10 @@ signals:
 
 private:
   void rebuildRecent();
+  void editOpeningBalance();
   QWidget* createRecentRow(const Transaction& transaction);
 
-  const FinanceService& finance_;
+  FinanceService& finance_;
   const AnalyticsService& analytics_;
 
   PeriodSelector* period_ = nullptr;
